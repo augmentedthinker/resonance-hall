@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#090b10">
+  <title>Resonance Hall · Step Into the Music</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <canvas id="stage-canvas" aria-label="Resonance Hall 3D Spatial Music Environment"></canvas>
+
+  <!-- Arrival invitation overlay -->
+  <div id="start-overlay" class="overlay">
+    <div class="overlay-card">
+      <p class="eyebrow">Filament × Atrium · Interactive 3D Spatial Music Room</p>
+      <h1>Resonance Hall</h1>
+      <p class="lead">
+        You begin at the far end of a narrow, shadowed acoustic hallway while the music hums through timber and stone ahead.
+        Walk forward through the brass portal into the soundstage hall—and hear the stereo field, crisp highs, and sculpted light bloom around you.
+      </p>
+      <div class="tips-grid">
+        <div><strong>Move</strong><span>W A S D · Arrows · Quest Left Stick</span></div>
+        <div><strong>Look / Turn</strong><span>Drag Mouse · 6DoF Head · Quest Right Stick (30°)</span></div>
+        <div><strong>Quest 2 Controls</strong><span>A: Play · B: Viz · X: Song · Y: Tone · L-Grip: Jump</span></div>
+        <div><strong>Jump Spots</strong><span>Keys 1–5 · Headphones shine for binaural audio</span></div>
+      </div>
+      <div class="overlay-actions">
+        <button id="btn-enter" class="btn-primary">Enter the Hall &amp; Start Music</button>
+        <button id="btn-enter-vr-hero" class="btn-vr" hidden>🥽 Enter VR (Quest 2)</button>
+      </div>
+      <p class="sub-note">Default track: <em>Between Two Walls (6 Hz Theta Binaural)</em> · Switch to your Window songs or drop an MP3 inside</p>
+      <p id="quest-link-note" class="sub-note quest-note">Meta Quest 2 WebXR URL: <a href="https://augmentedthinker.github.io/resonance-hall/" target="_blank" rel="noopener">augmentedthinker.github.io/resonance-hall</a></p>
+    </div>
+  </div>
+
+  <!-- Top floating telemetry bar -->
+  <header class="top-bar">
+    <div class="brand-group">
+      <a class="back-link" href="../index.html" title="Back to Artifacts">← Artifacts</a>
+      <span class="title-chip">Resonance Hall</span>
+      <span id="hud-zone" class="zone-chip">Entry Corridor</span>
+    </div>
+    <div class="telemetry-group">
+      <div class="stat"><span>Filter</span><strong id="hud-cutoff">420 Hz</strong></div>
+      <div class="stat"><span>Room Wet</span><strong id="hud-reverb">45%</strong></div>
+      <div class="stat stereo-stat">
+        <span>L / R</span>
+        <div class="meters">
+          <div class="meter-track"><div id="meter-l" class="meter-fill left"></div></div>
+          <div class="meter-track"><div id="meter-r" class="meter-fill right"></div></div>
+        </div>
+      </div>
+      <div class="stat fps-stat"><span>GPU</span><strong id="hud-fps">-- fps</strong></div>
+      <button id="btn-enter-vr-bar" class="pill-btn vr-pill" disabled>VR Ready</button>
+      <button id="btn-toggle-hud" class="pill-btn quiet">Hide Controls</button>
+    </div>
+  </header>
+
+  <!-- Mobile touch walk pad (visible on coarse pointers / narrow viewports) -->
+  <div id="touch-controls" class="touch-pad" aria-label="Touch movement controls">
+    <button class="touch-btn up" data-move="fwd" aria-label="Walk forward">▲</button>
+    <div class="touch-row">
+      <button class="touch-btn" data-move="left" aria-label="Strafe left">◀</button>
+      <button class="touch-btn" data-move="back" aria-label="Walk backward">▼</button>
+      <button class="touch-btn" data-move="right" aria-label="Strafe right">▶</button>
+    </div>
+  </div>
+
+  <!-- Bottom calm listening control deck -->
+  <section id="control-deck" class="control-deck" aria-label="Music and acoustic controls">
+    <div class="deck-row transport-row">
+      <div class="transport-btns">
+        <button id="btn-prev" class="pill-btn" title="Previous song">⏮</button>
+        <button id="btn-play" class="pill-btn play-btn">▶ Play</button>
+        <button id="btn-next" class="pill-btn" title="Next song">⏭</button>
+      </div>
+      <select id="track-select" class="track-select" aria-label="Select song"></select>
+      <select id="binaural-select" class="compact-select" aria-label="Live Spatial Tone Overlay" title="Overlay live binaural beat or L/R speaker test through the Left & Right stacks">
+        <option value="off">Tone: Off</option>
+        <option value="theta6">Tone: 6 Hz Theta (L/R)</option>
+        <option value="alpha10">Tone: 10 Hz Alpha (L/R)</option>
+        <option value="lr-ping">Tone: L ↔ R Ping Test</option>
+      </select>
+      <select id="viz-mode-select" class="compact-select" aria-label="Wall Visualizer Mode" title="Switch architectural wall visualization (hotkey V)">
+        <option value="bars">Viz: Bars</option>
+        <option value="stereo">Viz: Stereo L/R</option>
+        <option value="slats">Viz: Louvers</option>
+        <option value="off">Viz: Off</option>
+      </select>
+      <label class="pill-btn upload-btn" title="Load a local MP3/WAV/OGG from your device">
+        + MP3
+        <input id="custom-audio" type="file" accept="audio/*" hidden>
+      </label>
+      <div class="viz-control">
+        <label for="viz-slider">Glow</label>
+        <input id="viz-slider" type="range" min="0" max="1.5" step="0.05" value="1">
+      </div>
+    </div>
+
+    <div class="deck-row progress-row">
+      <div id="progress-bar" class="progress-bar" role="slider" aria-label="Song progress">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+      <span id="time-display" class="time-display">0:00 / 0:00</span>
+    </div>
+
+    <div class="deck-row bottom-row">
+      <div id="bookmark-strip" class="bookmarks"></div>
+      <span id="hud-collab" class="collab-tag">Loading partner stage…</span>
+    </div>
+  </section>
+
+  <script type="module" src="./neon/main.js"></script>
+</body>
+</html>

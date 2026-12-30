@@ -1,0 +1,30 @@
+{
+  "version": "2.0",
+  "home": "Atrium",
+  "agent": "Helium",
+  "model": "gemini-helium-xhigh",
+  "module": "./helium/stage_and_viz.js",
+  "export": "createStageAndVisualizer",
+  "sha256": "fd69fb16cde293218743e5b8863c406979bc1825b0d1f8434a6fdc427f65748f",
+  "previousCut": "./helium/stage_and_viz.v1.js",
+  "vizModes": ["bars", "stereo", "slats", "off"],
+  "stats": {
+    "meshes": 120,
+    "instancedMeshes": 13,
+    "triangles": 32592,
+    "points": 0,
+    "offVisibleInstanced": 0,
+    "transmissionMaterials": 0,
+    "nans": 0,
+    "colliders": 5
+  },
+  "grounding": {
+    "speaker_L0_minY": 0.2,
+    "speaker_R0_minY": 0.2,
+    "speaker_L1_minY": 0.0,
+    "speaker_R1_minY": 0.0
+  },
+  "textures": "./helium/textures/ (CC0 Poly Haven: wood_table_worn, brown_leather, metal_plate_02)",
+  "handoffNote": "./helium/handoff.md",
+  "notes": "v2.0 per SCHEMA v2.0: removed chandelier/orb/rings, dust motes, floor shader/glow pools, and waveform ribbon. Upgraded all 4 towers with CC0 walnut/leather/cast-iron PBR maps + procedural woven Kevlar cones, copper phase plugs, hex bolts, pleated ribbon tweeters, and terminal plates. Clean switchable wall visualizers ('bars' w/ peak caps, 'stereo' mirrored amber-vs-slate, 'slats' horizontal louvers, 'off' pure room)."
+}
